@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Live Deal Tracking - {{ deal.suppliername }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 16px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .deal-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            width: 100px;
+            color: #667eea;
+            font-size: 14px;
+        }
+        
+        .info-value {
+            flex: 1;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .location-card {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .live-badge {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        .coordinates {
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2e7d32;
+            margin: 15px 0;
+            word-break: break-all;
+        }
+        
+        .update-time {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .map-link {
+            display: inline-block;
+            background: #2196f3;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 25px;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .status {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .refresh-info {
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+            margin-top: 10px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .warning {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+        
+        @media (max-width: 480px) {
+            .info-row {
+                flex-direction: column;
+            }
+            .info-label {
+                width: auto;
+                margin-bottom: 5px;
+            }
+            .coordinates {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>📍 Live Location Tracking</h1>
+                <p>Your location is being tracked in real-time</p>
+            </div>
+            
+            <div class="deal-info">
+                <div class="info-row">
+                    <div class="info-label">Supplier:</div>
+                    <div class="info-value">{{ deal.suppliername }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Material:</div>
+                    <div class="info-value">{{ deal.materialname }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Tipper:</div>
+                    <div class="info-value">{{ deal.tippername }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Phone:</div>
+                    <div class="info-value">{{ deal.phone }}</div>
+                </div>
+            </div>
+            
+            <div class="warning">
+                ⚠️ <strong>Note:</strong> This tracking page is only visible to you. Your live location is NOT visible to admins or other users.
+            </div>
+            
+            <div class="location-card" id="location-card">
+                <div class="live-badge" id="live-badge">🔴 LIVE TRACKING</div>
+                <div id="location-content">
+                    <div class="coordinates" id="coordinates">
+                        Waiting for GPS...
+                    </div>
+                    <div class="status" id="status">
+                        <span id="status-text">Getting your location...</span>
+                    </div>
+                    <div class="update-time" id="update-time">
+                        Last update: --
+                    </div>
+                    <div class="button-group">
+                        <a href="#" id="open-maps" class="btn btn-primary" target="_blank" style="display: none;">
+                            🗺️ Open in Google Maps
+                        </a>
+                        <button class="btn btn-secondary" onclick="refreshLocation()">
+                            🔄 Refresh Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="refresh-info" id="refresh-info">
+                Auto-updating every 10 seconds...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dealId = {{ deal_id }};
+        let updateInterval;
+        let currentLat = null;
+        let currentLng = null;
+        
+        // Function to get current location and update server
+        function updateLocation() {
+            if (!navigator.geolocation) {
+                document.getElementById('coordinates').innerHTML = '❌ Geolocation is not supported by your browser';
+                document.getElementById('status-text').innerHTML = 'Geolocation not supported';
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const latitude = position.coords.latitude;
+                    const longitude = position.coords.longitude;
+                    const accuracy = position.coords.accuracy;
+                    
+                    currentLat = latitude;
+                    currentLng = longitude;
+                    
+                    // Update the display
+                    document.getElementById('coordinates').innerHTML = `
+                        📍 ${latitude.toFixed(6)}<br>
+                        📍 ${longitude.toFixed(6)}
+                    `;
+                    document.getElementById('status-text').innerHTML = `✅ Location updated (Accuracy: ${accuracy.toFixed(0)}m)`;
+                    document.getElementById('update-time').innerHTML = `Last update: ${new Date().toLocaleTimeString()}`;
+                    
+                    // Show the Google Maps button
+                    const mapsLink = document.getElementById('open-maps');
+                    mapsLink.href = `https://www.google.com/maps?q=${latitude},${longitude}`;
+                    mapsLink.style.display = 'inline-block';
+                    
+                    // Send location to server
+                    try {
+                        const response = await fetch(`/update_my_location/${dealId}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                latitude: latitude,
+                                longitude: longitude
+                            })
+                        });
+                        
+                        if (!response.ok) {
+                            console.error('Failed to update location on server');
+                        }
+                    } catch (error) {
+                        console.error('Error updating location:', error);
+                    }
+                },
+                (error) => {
+                    console.error('Geolocation error:', error);
+                    let errorMessage = '';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage = 'Please allow location access to track your position';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage = 'Location information is unavailable';
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage = 'Location request timed out';
+                            break;
+                        default:
+                            errorMessage = 'An unknown error occurred';
+                    }
+                    document.getElementById('coordinates').innerHTML = '⚠️ ' + errorMessage;
+                    document.getElementById('status-text').innerHTML = 'Location access required';
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+        
+        // Manual refresh button
+        function refreshLocation() {
+            document.getElementById('status-text').innerHTML = 'Getting your location...';
+            updateLocation();
+        }
+        
+        // Start auto-update
+        function startAutoUpdate() {
+            // Update immediately
+            updateLocation();
+            // Then update every 10 seconds
+            updateInterval = setInterval(updateLocation, 10000);
+        }
+        
+        // Update the refresh info with timer
+        function updateRefreshInfo() {
+            let seconds = 10;
+            const refreshInfo = document.getElementById('refresh-info');
+            const timer = setInterval(() => {
+                if (seconds > 0) {
+                    refreshInfo.innerHTML = `Auto-updating in ${seconds} seconds...`;
+                    seconds--;
+                } else {
+                    seconds = 10;
+                }
+            }, 1000);
+        }
+        
+        // Start everything
+        startAutoUpdate();
+        updateRefreshInfo();
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (updateInterval) clearInterval(updateInterval);
+        });
+    </script>
+</body>
+</html>
